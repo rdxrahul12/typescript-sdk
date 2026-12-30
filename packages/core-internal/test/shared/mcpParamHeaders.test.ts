@@ -391,3 +391,13 @@ describe('paramHeaderMismatchRejection — consumes the inbound-classifier −32
         });
     });
 });
+
+describe('mcpParamHeaders — SEP-2243 edge cases (issue #3444)', () => {
+    test('decodeMcpParamValue does not treat the overlapping 10-char sentinel as a sentinel', () => {
+        expect(decodeMcpParamValue('=?base64?=')).toBe('=?base64?=');
+    });
+
+    test('encodeMcpParamValue does not wrap the overlapping 10-char sentinel lookalike', () => {
+        expect(encodeMcpParamValue('=?base64?=')).toBe('=?base64?=');
+    });
+});

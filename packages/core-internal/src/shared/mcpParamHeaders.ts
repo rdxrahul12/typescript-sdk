@@ -228,7 +228,12 @@ export function mcpParamPrimitiveToString(value: unknown): string | undefined {
  */
 function needsBase64(s: string): boolean {
     if (s.length === 0) return true;
-    if (s.startsWith(BASE64_SENTINEL_PREFIX) && s.endsWith(BASE64_SENTINEL_SUFFIX)) return true;
+    if (
+        s.length >= BASE64_SENTINEL_PREFIX.length + BASE64_SENTINEL_SUFFIX.length &&
+        s.startsWith(BASE64_SENTINEL_PREFIX) &&
+        s.endsWith(BASE64_SENTINEL_SUFFIX)
+    )
+        return true;
     if (s !== s.trim()) return true;
     for (let i = 0; i < s.length; i++) {
         const c = s.codePointAt(i)!;
@@ -272,7 +277,13 @@ export function encodeMcpParamValue(value: string): string {
  * such values.
  */
 export function decodeMcpParamValue(value: string): string | undefined {
-    if (!(value.startsWith(BASE64_SENTINEL_PREFIX) && value.endsWith(BASE64_SENTINEL_SUFFIX))) {
+    if (
+        !(
+            value.length >= BASE64_SENTINEL_PREFIX.length + BASE64_SENTINEL_SUFFIX.length &&
+            value.startsWith(BASE64_SENTINEL_PREFIX) &&
+            value.endsWith(BASE64_SENTINEL_SUFFIX)
+        )
+    ) {
         return value;
     }
     const b64 = value.slice(BASE64_SENTINEL_PREFIX.length, value.length - BASE64_SENTINEL_SUFFIX.length);
@@ -292,6 +303,8 @@ function valueAtPath(root: unknown, path: readonly string[]): unknown {
     let node: unknown = root;
     for (const key of path) {
         if (node === null || typeof node !== 'object') return undefined;
+        if (Array.isArray(node)) return undefined;
+        if (!Object.prototype.hasOwnProperty.call(node, key)) return undefined;
         node = (node as Record<string, unknown>)[key];
     }
     return node;
